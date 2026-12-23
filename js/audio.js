@@ -49,6 +49,13 @@ export const S = {
   thud() { if (!ac) return; const t = now(); tone(110, t, .7, .9, 'sine', { to: 28 }); noise(t, .8, .7, 'lowpass', 1300, .6, { to: 120, rev: .6 }); },
   pop(i) { if (!ac) return; const t = now(); tone(mtof(72 + i * 4), t, .18, .2, 'triangle', { to: mtof(79 + i * 4), rev: .4 }); noise(t, .04, .15, 'highpass', 2000, 1); },
   firework() { if (!ac) return; const t = now(); noise(t, .9, .22, 'lowpass', 900, .6, { to: 100, rev: .8 }); tone(80, t, .3, .2, 'sine', { to: 40 }); for (let i = 0; i < 9; i++) noise(t + .15 + Math.random() * .5, .03, .05, 'highpass', 4500, 1); },
+  meow(sad) { if (!ac) return; const t = now(), o = { to: sad ? 430 : 560, lp: 2400, a: .05, vib: .02 }; tone(sad ? 700 : 880, t, .42, .2, 'sawtooth', o); tone(sad ? 1400 : 1750, t, .3, .05, 'sine', { to: 900, a: .05 }); },
+  hiss() { if (!ac) return; noise(now(), .4, .22, 'highpass', 3800, .8, { a: .04 }); },
+  yip() { if (!ac) return; const t = now(); [0, .16, .34].forEach((k, i) => tone(1050 - i * 90, t + k, .13, .17, 'sawtooth', { to: 560, lp: 2600 })); },
+  horn() { if (!ac) return; const t = now(); for (const [k, d] of [[0, .13], [.2, .4]]) { tone(415, t + k, d, .14, 'square', { lp: 1900, a: .01 }); tone(523, t + k, d, .14, 'square', { lp: 1900, a: .01 }); } },
+  caw() { if (!ac) return; const t = now(); for (const k of [0, .26]) { tone(690, t + k, .2, .2, 'sawtooth', { to: 470, lp: 2200, a: .02 }); noise(t + k, .18, .12, 'bandpass', 1500, 2, { a: .02 }); } },
+  peck() { if (!ac) return; const t = now(); tone(1500, t, .06, .3, 'triangle', { to: 420 }); noise(t, .05, .3, 'highpass', 2500, 1); },
+  crunch(big) { if (!ac) return; const t = now(); noise(t, .1 + big * .18, .22 + big * .2, 'lowpass', 1800 - big * 900, .8, { to: 220 }); for (let i = 0; i < 3 + big * 5; i++) noise(t + Math.random() * (.07 + big * .2), .025, .2, 'bandpass', 900 + Math.random() * 2600, 4); },
   count() { if (!ac) return; tone(mtof(84), now(), .1, .14, 'square', { lp: 2600 }); }, click() { if (!ac) return; tone(660, now(), .09, .16, 'triangle', { to: 990 }); },
   star(i) { if (!ac) return; const t = now(); [0, 4, 7, 12].forEach((k, j) => tone(mtof(76 + i * 3 + k), t + j * .045, .5, .12, 'triangle', { rev: .6 })); },
 };

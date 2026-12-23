@@ -1,12 +1,13 @@
 // ゲームの なかみ（うごき・のみこむ・われる）。えがく部分とは べつなので node でも ためせる
-import { CFG, TYPES, V } from './cfg.js?v=20261223b';
-import { H, buildItems, GARDEN, PEAK, TOWN, TRACKZ, PITCH, isRoad, rng } from './world.js?v=20261223b';
+import { CFG, TYPES, V } from './cfg.js?v=20261223c';
+import { H, buildItems, GARDEN, PEAK, TOWN, TRACKZ, PITCH, isRoad, rng } from './world.js?v=20261223c';
 const cl = (v, a, b) => v < a ? a : v > b ? b : v;
 const CELL = [1.2, 12];
 
 export function createSim(seed = 7, rseed = 1) {
   const rnd = rng(rseed);
   const S = {
+    esc: [], crowT: CFG.crow.first, crow: null, scanT: 0,
     t: 0, act: 0, actT: 0, mode: 'play', R: CFG.startR, best: CFG.startR, camR: CFG.startR, x: 0, y: CFG.startR, z: 11.4, vx: 0, vy: 0, vz: 0, yaw: 0, ground: true,
     gauge: 0, turbo: 0, combo: 0, comboT: 0, maxCombo: 0, safe: 0, cracks: 0, eaten: 0, bdAll: 0, bdHit: 0, left: CFG.final.time, stop: 0, gx: 0, gz: 0, hintR: 0,
   };
@@ -14,18 +15,20 @@ export function createSim(seed = 7, rseed = 1) {
   const lev = q => q < .75 ? 0 : 1, kk = (i, j) => i * 8192 + j;
   const cellOf = o => kk(Math.floor(o.x / CELL[o.lv]), Math.floor(o.z / CELL[o.lv]));
   function link(o) { o.lv = lev(o.q); o.ck = cellOf(o); const m = hash[o.lv]; let L = m.get(o.ck); if (!L) m.set(o.ck, L = []); L.push(o); }
-  function unlink(o) { const L = hash[o.lv].get(o.ck); if (L) { const i = L.indexOf(o); if (i >= 0) L.splice(i, 1); } }
+  function unlink(o) { if (o.lv === undefined) return; const L = hash[o.lv].get(o.ck); if (L) { const i = L.indexOf(o); if (i >= 0) L.splice(i, 1); } }
   function mk(type, x, z, m) { const o = { id: items.length, type, x, z, y: H(x, z), ry: 0, s: 1, q: TYPES[type].q, on: true, a: 0, mv: m }; items.push(o); movers.push(o); return o; }
   // うごくもの
   mk('cat', 3, 2, { k: 'cat', w: 0 }); mk('cat', -6, 12, { k: 'cat', w: 0 }); mk('cat', 9, 11, { k: 'cat', w: 0 });
   mk('dog', -8.6, -3.6, { k: 'dog', w: 2 }); mk('dog', 7, -1.5, { k: 'dog', w: 3 });
+  for (const [k, x, z] of [['cat', 22, 30], ['dog', -26, 21], ['cat', 30, -20], ['dog', 70, 25], ['cat', -68, -22], ['dog', 18, -68], ['cat', -30, 70], ['dog', 45, 70]]) mk(k, x, z, { k, w: 0, home: [x, z] });
+  const crow = mk('crow', 0, -999, { k: 'crow' }); crow.on = false;
   for (let i = 0; i < 34; i++) {
     const ax = i % 2, n = ax ? -4 + (i * 5 % 8) : -4 + (i * 3 % 8), line = n * PITCH + 24, dir = i % 4 < 2 ? 1 : -1, truck = i % 6 === 5;
     const o = mk(truck ? 'truck' : 'car', 0, 0, { k: 'car', ax, line: line + dir * (ax ? 1.8 : -1.8), dir, sp: 5 + (i % 3), u: (i * 53 % 336) - 168 });
   }
   for (let i = 0; i < 5; i++) mk('train', -900, TRACKZ, { k: 'train', i });
   for (let i = 0; i < 9; i++) { const o = mk('boulder', 0, -999, { k: 'boulder', vx: 0, vz: 0, life: 0 }); o.on = false; }
-  for (const o of items) { link(o); if (TYPES[o.type].bd && inTown(o)) { o.bd = 1; S.bdAll++; } }
+  for (const o of items) { if (o !== crow) link(o); if (TYPES[o.type].bd && inTown(o)) { o.bd = 1; S.bdAll++; } }
   function inTown(o) { return o.z > TOWN.z0 - 2 && o.z < TOWN.z1 + 2 && Math.abs(o.x) < 173; }
   const emit = (k, d) => ev.push({ k, ...d });
   const inp = { x: 0, y: 0, tap: false };
@@ -51,6 +54,7 @@ export function createSim(seed = 7, rseed = 1) {
     const rel = cl(o.q / S.R, .15, 1.2);
     if (S.turbo <= 0 && S.gauge < 1) { S.gauge += CFG.combo.gauge * (.55 + rel * .6) * (1 + Math.min(S.combo, 25) * .035) * (S.act === 3 ? .8 : 1); if (S.gauge >= 1) { S.gauge = 1; emit('ready'); } }
     emit('eat', { o, combo: S.combo, rel });
+    if (o.type === 'cat' || o.type === 'dog' || o.type === 'crow') S.esc.push({ o, t: 1.7 });
     grow(o.q, S.act === 3 ? .75 : 1);
     if (rel > .8 && S.act < 3 && o.q > .5) S.stop = Math.max(S.stop, .035);
   }
@@ -69,7 +73,7 @@ export function createSim(seed = 7, rseed = 1) {
     if (S.stop > 0) { S.stop -= dt; return; }
     S.t += dt;
     if (S.mode === 'peak') { peak(dt); moveThings(dt); return; }
-    if (S.mode === 'end') { S.endT += dt; const k = Math.exp(-2.2 * dt); S.vx *= k; S.vz *= k; S.x += S.vx * dt; S.z += S.vz * dt; vertical(dt); return; }
+    if (S.mode === 'end') { S.endT += dt; const k = Math.exp(-(S.endT < 1.5 ? .7 : 2) * dt); S.vx *= k; S.vz *= k; S.x += S.vx * dt; S.z += S.vz * dt; vertical(dt); return; }
     S.actT += dt; S.safe -= dt; if (S.turbo > 0) { S.turbo -= dt; if (S.turbo <= 0) { S.gauge = 0; emit('turboEnd'); } else S.gauge = S.turbo / CFG.turbo.time; }
     if (S.comboT > 0) { S.comboT -= dt; if (S.comboT <= 0) S.combo = 0; }
     // --- そうさ ---
@@ -79,8 +83,8 @@ export function createSim(seed = 7, rseed = 1) {
     const e = Math.max(.6, S.R * .4); S.gx = (H(S.x + e, S.z) - H(S.x - e, S.z)) / (2 * e); S.gz = (H(S.x, S.z + e) - H(S.x, S.z - e)) / (2 * e);
     const sp0 = Math.hypot(S.vx, S.vz), vb = V(S.R) * (S.turbo > 0 ? CFG.turbo.speed : 1) * (S.act === 3 ? CFG.final.speed : S.act === 2 ? CFG.mountSpeed : 1);
     let tx = 0, tz = 0;
-    if (mag) { const dx = wx / mag, dz = wz / mag, up = dx * S.gx + dz * S.gz, f = cl(1 - up * (up > 0 ? .34 : .75), .6, 1.5); tx = dx * mag * vb * f; tz = dz * mag * vb * f; }
-    tx -= S.gx * vb * (mag ? .22 : .9); tz -= S.gz * vb * (mag ? .22 : .9);
+    if (mag) { const dx = wx / mag, dz = wz / mag, up = dx * S.gx + dz * S.gz, f = up > 0 ? cl(1 - up * .34, .6, 1) : Math.min(CFG.downhill, 1 - up * 2); tx = dx * mag * vb * f; tz = dz * mag * vb * f; }
+    const down = S.vx * S.gx + S.vz * S.gz < 0, gp = mag ? (down ? .5 : .2) : .9; tx -= S.gx * vb * gp; tz -= S.gz * vb * gp;
     const a = 1 - Math.exp(-(mag ? CFG.speed.accel : CFG.speed.brake) * (S.ground ? 1 : .35) * dt); S.vx += (tx - S.vx) * a; S.vz += (tz - S.vz) * a;
     // まわりの はし
     const ox = Math.abs(S.x) - 222; if (ox > 0) S.vx -= Math.sign(S.x) * ox * 3 * dt * 3; if (S.z > 212) S.vz -= (S.z - 212) * 9 * dt; if (S.z < PEAK.z - 24) S.vz += 60 * dt;
@@ -89,16 +93,16 @@ export function createSim(seed = 7, rseed = 1) {
     // --- あたらしい雪で すこしずつ 大きく ---
     if (S.ground && S.act < 3 && !isRoad(S.x, S.z)) { const g = Math.max(.25, S.camR * 1.4), k = Math.round(Math.log(S.camR) * 5) + ':' + Math.floor(S.x / g) + ':' + Math.floor(S.z / g); if (!trail.has(k)) { trail.add(k); if (S.R < CFG.cap[S.act]) S.R *= 1 + CFG.snowGain * 3; } }
     // --- ぶつかる・のみこむ ---
-    const reach = S.R * (S.turbo > 0 ? CFG.turbo.reach : S.act === 3 ? CFG.final.reach : 1.03), can = S.R * (S.turbo > 0 ? CFG.turbo.eat : 1);
+    const reach = S.R * (S.turbo > 0 ? CFG.turbo.reach : S.act === 3 ? CFG.final.reach : CFG.reach), can = S.R * (S.turbo > 0 ? CFG.turbo.eat : 1);
     for (let l = 0; l < 2; l++) {
       if (l === 0 && S.R > 7.5) continue;
-      const cs = CELL[l], pad = reach + (l ? 9 : .8), i0 = Math.floor((S.x - pad) / cs), i1 = Math.floor((S.x + pad) / cs), j0 = Math.floor((S.z - pad) / cs), j1 = Math.floor((S.z + pad) / cs);
+      const cs = CELL[l], pad = Math.max(reach, S.R) + (l ? 9 : .8), i0 = Math.floor((S.x - pad) / cs), i1 = Math.floor((S.x + pad) / cs), j0 = Math.floor((S.z - pad) / cs), j1 = Math.floor((S.z + pad) / cs);
       for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
         const L = hash[l].get(kk(i, j)); if (!L) continue;
         for (let n = L.length - 1; n >= 0; n--) {
           const o = L[n]; if (!o || !o.on) continue; const T = TYPES[o.type]; if (o.q < S.R * .1) continue;
           if (S.y - S.R * .92 > o.y + T.h * o.s) continue;
-          const c = near(o, S.x, S.z); if (c.d > reach) continue;
+          const c = near(o, S.x, S.z); if (c.d > (o.q <= can ? reach : S.R)) continue;
           if (o.q <= (o.bd && S.act < 3 ? Math.min(can, S.R) : can)) { eat(o); continue; } // たてものは なだれの ごちそう
           // ひくいもの には まるみの分 ちかづける
           const hh = o.y + T.h * o.s - (S.y - S.R), rr = hh < S.R ? Math.sqrt(Math.max(.05, hh * (2 * S.R - hh))) : S.R; if (c.d > rr) continue;
@@ -111,7 +115,7 @@ export function createSim(seed = 7, rseed = 1) {
         }
       }
     }
-    moveThings(dt);
+    moveThings(dt); escapes(dt); crows(dt); scare(dt);
     // かけら
     for (let i = chunks.length - 1; i >= 0; i--) {
       const c = chunks[i]; c.age += dt; c.vy -= grav(S.R) * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; const g = H(c.x, c.z) + c.r * .7; if (c.y < g) { c.y = g; c.vy = Math.abs(c.vy) > 1.5 * Math.sqrt(S.R) ? -c.vy * .35 : 0; c.vx *= .9; c.vz *= .9; }
@@ -142,11 +146,48 @@ export function createSim(seed = 7, rseed = 1) {
     if (S.peakT > 1.9 && S.yaw !== Math.PI) { S.yaw = Math.PI; emit('turn'); }
     if (S.peakT > 4.3) { S.mode = 'play'; S.camR = S.R; S.yaw = Math.PI; S.vz = V(S.R) * .8; S.gauge = 1; go(3); emit('ready'); }
   }
+  function escapes(dt) { // まきこまれた どうぶつは すぐ にげだす
+    for (let i = S.esc.length - 1; i >= 0; i--) {
+      const e = S.esc[i]; if ((e.t -= dt) > 0) continue; S.esc.splice(i, 1);
+      const o = e.o, a = S.yaw + (rnd() < .5 ? 1 : -1) * (1.3 + rnd() * .5), dx = -Math.sin(a), dz = -Math.cos(a);
+      o.on = true; o.s = cl(S.R * .5 / TYPES[o.type].h, 1, 3); o.x = S.x + dx * (S.R + .2); o.z = S.z + dz * (S.R + .2); o.y = o.type === 'crow' ? S.y + S.R : H(o.x, o.z); o.ry = Math.atan2(dx, dz);
+      o.mv.flee = 3.2; o.mv.vx = dx * (V(S.R) * 1.15 + 1.5); o.mv.vz = dz * (V(S.R) * 1.15 + 1.5); o.mv.sp = 3; emit('escape', { o });
+    }
+  }
+  function crows(dt) { // おじゃまカラス：ねらう（かげ）→ きゅうこうか → つつく or まきこまれる
+    const C = CFG.crow, c = S.crow;
+    if (!c) {
+      if (S.act > 2 || S.R < .22 || (S.crowT -= dt) > 0 || crow.on || S.esc.some(e => e.o === crow)) return;
+      S.crowT = C.every; const side = rnd() < .5 ? -1 : 1; S.crow = { t: 0, x: S.x, z: S.z, sx: side * 9, dive: false };
+      crow.on = true; crow.mv.flee = 0; crow.s = cl(S.R * .9, 1, 3.5); emit('caw', { o: crow }); return;
+    }
+    c.t += dt; const R = S.R, warn = 1.5, div = .55, hi = R * 3 + 2.2;
+    if (!c.dive) { // すすむ先を ねらう（さいごは うごかない）
+      if (c.t < warn - .35) { c.x = S.x + S.vx * .75; c.z = S.z + S.vz * .75; }
+      crow.x = c.x + c.sx * R * .5 * (1 - c.t / warn) + Math.sin(c.t * 4) * R; crow.z = c.z + Math.cos(c.t * 4) * R - R * 2; crow.y = H(c.x, c.z) + hi; crow.ry = Math.atan2(c.x - crow.x, c.z - crow.z);
+      if (c.t >= warn) { c.dive = true; c.t = 0; c.fx = crow.x; c.fy = crow.y; c.fz = crow.z; emit('caw', { o: crow }); }
+      return;
+    }
+    const u = Math.min(1, c.t / div), ty = H(c.x, c.z) + Math.min(R * 1.4, hi); crow.x = c.fx + (c.x - c.fx) * u; crow.z = c.fz + (c.z - c.fz) * u; crow.y = c.fy + (ty - c.fy) * u * u; crow.ry = Math.atan2(c.x - c.fx, c.z - c.fz);
+    if (u < 1) return;
+    S.crow = null; const dx = S.x - c.x, dz = S.z - c.z, d = Math.hypot(dx, dz);
+    if (d < R * 1.1 + .25 && S.y - R < H(S.x, S.z) + R * .8) {
+      if (R >= C.eatR || S.turbo > 0) { crow.y = H(c.x, c.z); crow.q = Math.min(TYPES.crow.q, R * .9); eat(crow); return; }
+      if (S.safe <= 0) { const nx = d > 1e-3 ? dx / d : 0, nz = d > 1e-3 ? dz / d : 1; crack({ q: R }, nx, nz, 0); emit('peck'); }
+    } else emit('miss');
+    crow.mv.flee = 2; crow.mv.vx = (rnd() - .5) * 6; crow.mv.vz = -6 - R; crow.mv.sp = 3;
+  }
+  function scare(dt) { // ちかづくと クルマが あわてる
+    if ((S.scanT -= dt) > 0 || S.act > 2) return; S.scanT = .25;
+    for (const o of items) if (o.on && !o.scd && (o.type === 'car' || o.type === 'truck' || o.type === 'bus') && S.R > o.q * .75 && Math.hypot(o.x - S.x, o.z - S.z) < 3 + S.R * 3.5) { o.scd = 1; emit('scare', { o }); break; }
+  }
   let trainU = -400, bT = 0;
   function moveThings(dt) {
     const cy = Math.cos;
     for (const o of movers) {
       const m = o.mv;
+      if (m.flee > 0) { if (!o.on) continue; m.flee -= dt; o.x += m.vx * dt; o.z += m.vz * dt; o.y = m.k === 'crow' ? o.y + (2 + o.s) * dt : H(o.x, o.z); if (m.flee <= 0) o.on = false; continue; }
+      if (m.k === 'crow') continue;
       if (m.k === 'boulder') {
         if (!o.on) continue; const e = 2, gx = (H(o.x + e, o.z) - H(o.x - e, o.z)) / 4, gz = (H(o.x, o.z + e) - H(o.x, o.z - e)) / 4;
         m.vx += (-gx * 34 - m.vx * .9) * dt; m.vz += (-gz * 34 - m.vz * .9) * dt; m.vz = Math.max(m.vz, 7); o.x += m.vx * dt; o.z += m.vz * dt; o.y = H(o.x, o.z); o.roll = (o.roll || 0) + Math.hypot(m.vx, m.vz) / 2.1 * dt; o.ry = Math.atan2(m.vx, m.vz);
@@ -162,11 +203,13 @@ export function createSim(seed = 7, rseed = 1) {
         if (m.i === 0) { trainU += 13 * dt; if (trainU > 380) trainU = -420; } o.x = trainU - m.i * 13.4; o.z = TRACKZ; o.y = H(o.x, o.z); o.ry = Math.PI / 2; m.vx = 13; m.vz = 0; o.hide = Math.abs(o.x) > 235; relink(o);
       } else if (S.act === 0 || S.R < 5) { // ねこ・いぬ
         m.w -= dt; const dx = S.x - o.x, dz = S.z - o.z, d = Math.hypot(dx, dz), big = S.R >= o.q; let sp = 0, ang = o.ry;
-        if (big && d < 3.5) { sp = m.k === 'cat' ? 2.6 : 3; ang = Math.atan2(-dx, -dz); if (m.k === 'cat' && (m.y = 1)) ang += Math.sin(S.t * 2 + o.id) * .7; }
+        const near2 = big && d < 3 + S.R * 2.5; if (near2 && !m.scd) { m.scd = 1; emit('scare', { o }); } else if (d > 8 + S.R * 3) m.scd = 0;
+        if (near2) { sp = m.k === 'cat' ? 2.3 : 2.6; ang = Math.atan2(-dx, -dz); if (m.k === 'cat') ang += Math.sin(S.t * 2 + o.id) * .7; }
         else if (m.k === 'dog' && !big && S.R > .16 && d < 4.2 && m.w <= 0) { sp = 1.75; ang = Math.atan2(dx, dz); if (!m.bark) { m.bark = 1; emit('bark', { o }); } }
         else { m.bark = 0; if (m.w <= 0) { m.w = 1.5 + rnd() * 3; m.go = rnd() < .55; m.dir = rnd() * 6.28; } if (m.go) { sp = .55; ang = m.dir; } }
         let da = ang - o.ry; da = Math.atan2(Math.sin(da), Math.cos(da)); o.ry += da * Math.min(1, dt * 7);
-        const nx = o.x + Math.sin(o.ry) * sp * dt, nz = o.z + cy(o.ry) * sp * dt; if (nx > GARDEN.x0 + .6 && nx < GARDEN.x1 - .6) o.x = nx; else m.dir = -m.dir; if (nz > GARDEN.z0 + 1 && nz < GARDEN.z1 - .6) o.z = nz; else m.dir = Math.PI - (m.dir || 0);
+        const nx = o.x + Math.sin(o.ry) * sp * dt, nz = o.z + cy(o.ry) * sp * dt; const bx0 = m.home ? m.home[0] - 7 : GARDEN.x0 + .6, bx1 = m.home ? m.home[0] + 7 : GARDEN.x1 - .6, bz0 = m.home ? m.home[1] - 7 : GARDEN.z0 + 1, bz1 = m.home ? m.home[1] + 7 : GARDEN.z1 - .6;
+        if (nx > bx0 && nx < bx1) o.x = nx; else m.dir = -m.dir; if (nz > bz0 && nz < bz1) o.z = nz; else m.dir = Math.PI - (m.dir || 0);
         m.sp = sp; m.vx = Math.sin(o.ry) * sp; m.vz = cy(o.ry) * sp; relink(o);
       }
     }

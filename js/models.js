@@ -1,6 +1,6 @@
 // もけい（ぜんぶ コードで つくる）。原点は そこの まんなか、まえは +z
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js';
-import { TYPES } from './cfg.js?v=20261223b';
+import { TYPES } from './cfg.js?v=20261223c';
 const C = new THREE.Color(), M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EE = new THREE.Euler(), VP = new THREE.Vector3(), VS = new THREE.Vector3();
 class B {
   constructor() { this.p = []; this.n = []; this.c = []; this.g = []; }
@@ -38,6 +38,7 @@ const house = (b, w, d, h, rh, o) => { // かべの色は いえごとに ちが
 const shopBase = (b, w, d, h, sign, awn) => { b.box(w, h, d, '#ffffff', 0, h / 2, 0, T1); b.box(w + .3, .35, d + .3, '#6f7683', 0, h + .1, 0); b.box(w * .9, h * .46, .12, WIN, 0, h * .29, d / 2 + .03, W1); for (let i = -2; i <= 2; i++) b.box(.1, h * .46, .18, '#f3efe8', i * w * .18, h * .29, d / 2 + .04); b.box(w * .92, h * .2, .3, sign, 0, h * .82, d / 2 + .15, { g: .35 }); const n = 8; for (let i = 0; i < n; i++) b.box(w * .92 / n, .1, 1.3, i % 2 ? '#fff6ea' : awn, (i + .5 - n / 2) * w * .92 / n, h * .62, d / 2 + .6, { rx: .38 }); };
 
 const MK = {
+  crow: b => { b.sph(.11, '#22242e', 0, .16, 0, { sz: 1.55 }); b.sph(.085, '#2b2e3a', 0, .27, .15); b.cone(.04, .13, '#ffb81f', 0, .255, .27, { rx: 1.57, n: 6 }); for (const s of [-1, 1]) { b.box(.26, .025, .17, '#1c1e27', s * .21, .2, -.01, { rz: s * .25 }); b.box(.16, .02, .12, '#2b2e3a', s * .39, .245, -.04, { rz: s * .4 }); b.sph(.028, '#ffffff', s * .042, .3, .215, { lo: 1 }); b.sph(.014, '#111111', s * .046, .3, .242, { lo: 1 }); b.cyl(.012, .012, .09, '#ffb81f', s * .04, .045, 0, { n: 5 }); } b.box(.1, .025, .2, '#1c1e27', 0, .16, -.23, { rx: .25 }); },
   berry: b => { b.sph(.04, '#e3203a', 0, .04, 0); b.sph(.034, '#f0384a', .038, .035, .02); b.sph(.03, '#d4152f', -.02, .03, .036); b.box(.05, .008, .02, '#3a8a45', -.02, .08, -.01, { rz: .4 }); },
   acorn: b => { b.sph(.045, '#b9702e', 0, .045, 0, { sy: 1.15 }); b.sph(.05, '#6b4526', 0, .075, 0, { sy: .6 }); b.cyl(.007, .005, .03, '#4d3018', 0, .11, 0, { n: 5 }); },
   leaf: b => { b.sph(.085, '#e8762c', 0, .02, 0, { sy: .12, sz: .7 }); b.sph(.06, '#f09a35', .03, .032, .02, { sy: .14 }); b.box(.09, .008, .012, '#9c4a1a', -.09, .02, 0); },

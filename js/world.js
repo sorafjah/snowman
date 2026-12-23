@@ -1,5 +1,5 @@
 // せかいの かたちと ものの ならべかた（えがく部分とは べつ。node だけでも うごく）
-import { TYPES } from './cfg.js?v=20261223b';
+import { TYPES } from './cfg.js?v=20261223c';
 export const PITCH = 48, BLK = 20, BX = [-3, 3], BZ = [-3, 3];
 export const TOWN = { x0: -168, x1: 168, z0: -168, z1: 168 };
 export const PEAK = { x: 0, z: -452, h: 138, flat: 26, base: 262 };

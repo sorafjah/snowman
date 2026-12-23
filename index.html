@@ -37,6 +37,7 @@ h1{font-size:min(8.2vw,40px);line-height:1.25;color:#2f6bb0;white-space:nowrap}h
 .flow{width:100%;background:#fff6df;border-radius:16px;padding:6px 4px}.flow svg{width:100%;height:min(10dvh,92px);display:block}
 .pc{display:none;font-size:13px;color:#5575a0}@media (pointer:fine){.pc{display:block}}
 .fg{animation:none}.c1 .fg{animation:fg 1.8s infinite ease-in-out}@keyframes fg{0%,100%{transform:translate(112px,38px) scale(.8)}50%{transform:translate(104px,16px) scale(.8)}}
+.bub{position:absolute;display:none;transform:translate(-50%,-100%);background:#fff;color:#23406b;border:2.5px solid #2c5a94;border-radius:16px;padding:5px 12px;font-size:17px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 8px rgba(20,50,100,.3)}.bub::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:#2c5a94;border-bottom:0}.bub.pop{animation:bp .3s}@keyframes bp{0%{transform:translate(-50%,-100%) scale(.3)}70%{transform:translate(-50%,-100%) scale(1.15)}}
 #wipe{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .bt{display:flex;flex-direction:column;align-items:center;width:100%}
 .big{border:0;border-radius:40px;padding:15px 0;width:min(74vw,300px);font:700 27px "BIZ UDPGothic",sans-serif;color:#fff;background:linear-gradient(#ffab3d,#ff7d1f);box-shadow:0 6px 0 #cc5a0c,0 10px 22px rgba(120,60,0,.3)}.big:active{transform:translateY(4px);box-shadow:0 2px 0 #cc5a0c}
@@ -50,7 +51,7 @@ h1{font-size:min(8.2vw,40px);line-height:1.25;color:#2f6bb0;white-space:nowrap}h
 </style>
 </head>
 <body>
-<!-- build: 2026-12-23b -->
+<!-- build: 2026-12-23c -->
 <canvas id="c"></canvas>
 <div id="hud" class="ui"><div id="size">24<small>cm</small></div><div id="gauge"><div id="gz"></div></div><div id="fin"><div id="pct">まち<b>0</b>%</div><div id="tbar"><i></i></div></div></div>
 <div id="wipe"></div><div id="lab" class="ui"></div><div id="cd" class="ui"></div>
@@ -75,6 +76,6 @@ h1{font-size:min(8.2vw,40px);line-height:1.25;color:#2f6bb0;white-space:nowrap}h
 <div id="rot"><i></i><div>たてに してね</div></div>
 <div id="load"><div>よみこみちゅう…</div></div>
 <script>window.addEventListener('error',function(e){if(!document.body.classList.contains('ready')){document.querySelector('#load div').innerHTML='よみこめませんでした。<br>もういちど ひらいてみてね。'}},true);</script>
-<script type="module" src="js/main.js?v=20261223b"></script>
+<script type="module" src="js/main.js?v=20261223c"></script>
 </body>
 </html>

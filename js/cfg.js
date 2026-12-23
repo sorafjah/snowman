@@ -1,5 +1,5 @@
 // ちょうせい値は ここに あつめる
-export const VERSION = '2026-12-23b';
+export const VERSION = '2026-12-23c';
 export const CFG = {
   startR: 0.12,
   speed: { k: 5.0, p: 0.7, accel: 3.4, brake: 2.6 },   // はやさ = k * R^p
@@ -10,14 +10,17 @@ export const CFG = {
   snowGain: 0.0015,         // あたらしい雪の上を ころがったときの 成長
   assist: { after: [30, 42, 30, 99], over: 16, max: 4 }, // おそい人は だんだん 育ちやすくする
   combo: { time: 1.15, gauge: 0.018, crackLoss: 0.4 },
-  turbo: { time: 5.0, speed: 1.25, eat: 1.5, reach: 1.4 },
+  turbo: { time: 5.0, speed: 1.25, eat: 1.5, reach: 1.15 },
   tier: 1.5,                // カメラが ひくタイミング（半径の比）
   mountainR: 2.5,           // この大きさで やまへの やじるし
   peakR: 6.4, peakGrow: 1.12,
-  final: { time: 55, speed: 1.35, reach: 1.65 },
+  final: { time: 55, speed: 1.45, reach: 1.15 },
+  reach: 0.93,              // ふむ はんい（半径の何ばいまで）。大きくすると 吸いよせに 見える
+  downhill: 1.9,            // くだり坂の はやくなりかた
+  crow: { first: 24, every: 15, eatR: 0.75, loss: 0.09 }, // おじゃまカラス（eatR より大きいと まきこめる）
   mountSpeed: 1.3,
   cam: { pitch: 0.72, dist: 10.5, distTall: 11.5, zoom: 0.9 }, // 見おろす角度・きょり・大きくなったとき ひく はやさ
-  stars: [35, 55, 72],      // まちの％で ほし
+  stars: [30, 50, 65],      // まちの％で ほし
 };
 export const V = R => CFG.speed.k * Math.pow(R, CFG.speed.p);
 
@@ -35,6 +38,7 @@ export const TYPES = {
   cat: T(.34, .2, .42, { sn: 0, t: 'cat' }), gnome: T(.36, .2, .7, { sn: 0 }), stool: T(.40, .26, .5, { t: 'wood' }), sled: T(.42, .36, .25, { sn: 0, t: 'wood' }),
   dog: T(.45, .3, .6, { sn: 0, t: 'dog' }), minisnow: T(.47, .32, .95, { sn: 0, t: 'snow' }), barrow: T(.5, .45, .6, { sn: .2, t: 'metal' }),
   fence: T(.5, [.5, .1], .9, { t: 'wood' }), lantern: T(.6, .34, 1.3, { t: 'stone' }), doghouse: T(.62, [.5, .55], 1.0, { t: 'wood' }),
+  crow: T(.6, .22, .4, { sn: 0, t: 'crow' }),
   // --- まち ---
   bush: T(.62, .5, .85, { sn: .8 }), cone: T(.55, .28, .75, { sn: 0 }), box: T(.6, .42, .65, { sn: .3 }), trash: T(.64, .36, .95, { t: 'metal' }),
   bike: T(.7, .55, 1.05, { sn: 0, t: 'bell' }), tire: T(.72, .5, .7, { sn: .4 }), post: T(.82, .38, 1.4, { sn: .8, t: 'metal' }),
