@@ -37,6 +37,7 @@ h1{font-size:min(8.2vw,40px);line-height:1.25;color:#2f6bb0;white-space:nowrap}h
 .flow{width:100%;background:#fff6df;border-radius:16px;padding:6px 4px}.flow svg{width:100%;height:min(10dvh,92px);display:block}
 .pc{display:none;font-size:13px;color:#5575a0}@media (pointer:fine){.pc{display:block}}
 .fg{animation:none}.c1 .fg{animation:fg 1.8s infinite ease-in-out}@keyframes fg{0%,100%{transform:translate(112px,38px) scale(.8)}50%{transform:translate(104px,16px) scale(.8)}}
+#chain{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 92px);text-align:center;font-weight:700;font-size:24px;color:#fff;text-shadow:0 0 3px #c0392b,0 2px 5px rgba(140,30,20,.8);opacity:0;pointer-events:none;z-index:4}#chain i{display:block;font-style:normal;font-size:20px;color:#ffe45c}#chain.show{animation:chain 1.1s ease-out}#chain.all{font-size:32px;animation-duration:1.9s}@keyframes chain{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.15)}22%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 .bub{position:absolute;display:none;transform:translate(-50%,-100%);background:#fff;color:#23406b;border:2.5px solid #2c5a94;border-radius:16px;padding:5px 12px;font-size:17px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 8px rgba(20,50,100,.3)}.bub::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:#2c5a94;border-bottom:0}.bub.pop{animation:bp .3s}@keyframes bp{0%{transform:translate(-50%,-100%) scale(.3)}70%{transform:translate(-50%,-100%) scale(1.15)}}
 #wipe{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .bt{display:flex;flex-direction:column;align-items:center;width:100%}
@@ -51,10 +52,11 @@ h1{font-size:min(8.2vw,40px);line-height:1.25;color:#2f6bb0;white-space:nowrap}h
 </style>
 </head>
 <body>
-<!-- build: 2026-12-23c -->
+<!-- build: 2026-12-23d -->
 <canvas id="c"></canvas>
 <div id="hud" class="ui"><div id="size">24<small>cm</small></div><div id="gauge"><div id="gz"></div></div><div id="fin"><div id="pct">まち<b>0</b>%</div><div id="tbar"><i></i></div></div></div>
-<div id="wipe"></div><div id="lab" class="ui"></div><div id="cd" class="ui"></div>
+<div id="wipe"></div><div id="chain"></div>
+<div id="lab" class="ui"></div><div id="cd" class="ui"></div>
 <div id="drag" class="ui hint"><svg viewBox="0 0 60 70"><path d="M24 34V12a5 5 0 0 1 10 0v18l13 4c4 1 5 4 4 8l-3 14c-1 4-4 7-9 7H29c-4 0-7-2-9-5L10 42c-2-4 3-7 6-4z" fill="#fff" stroke="#2c5a94" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div id="tap" class="ui hint"><svg viewBox="0 0 60 70"><circle cx="29" cy="12" r="11" fill="none" stroke="#ffd23a" stroke-width="4"/><path d="M24 34V12a5 5 0 0 1 10 0v18l13 4c4 1 5 4 4 8l-3 14c-1 4-4 7-9 7H29c-4 0-7-2-9-5L10 42c-2-4 3-7 6-4z" fill="#fff" stroke="#b06a00" stroke-width="3" stroke-linejoin="round"/></svg><div>タップ！</div></div>
 <div id="stk" class="ui"><div id="knob"></div></div>
@@ -76,6 +78,6 @@ h1{font-size:min(8.2vw,40px);line-height:1.25;color:#2f6bb0;white-space:nowrap}h
 <div id="rot"><i></i><div>たてに してね</div></div>
 <div id="load"><div>よみこみちゅう…</div></div>
 <script>window.addEventListener('error',function(e){if(!document.body.classList.contains('ready')){document.querySelector('#load div').innerHTML='よみこめませんでした。<br>もういちど ひらいてみてね。'}},true);</script>
-<script type="module" src="js/main.js?v=20261223c"></script>
+<script type="module" src="js/main.js?v=20261223d"></script>
 </body>
 </html>

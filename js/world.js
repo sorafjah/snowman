@@ -1,5 +1,5 @@
 // せかいの かたちと ものの ならべかた（えがく部分とは べつ。node だけでも うごく）
-import { TYPES } from './cfg.js?v=20261223c';
+import { TYPES } from './cfg.js?v=20261223d';
 export const PITCH = 48, BLK = 20, BX = [-3, 3], BZ = [-3, 3];
 export const TOWN = { x0: -168, x1: 168, z0: -168, z1: 168 };
 export const PEAK = { x: 0, z: -452, h: 138, flat: 26, base: 262 };
@@ -56,6 +56,8 @@ export function buildItems(seed = 7) {
     items.push(o); const k = key(Math.floor(x / CS), Math.floor(z / CS)); (hash.get(k) || hash.set(k, []).get(k)).push(o); return o;
   }
 
+  const inRow = (row, o) => { if (o) { o.row = row; row.n++; } }; // ならんだ 列（ぜんぶ つづけて とると ボーナス）
+
   // ===== にわ =====
   put('home', 0, -13.2, 0, 1, 0, true);
   for (let x = -13; x < 13; x++) { put('fence', x + .5, 16, 0, 1, 0, true); if (Math.abs(x + .5) > 5.8) put('fence', x + .5, -8, 0, 1, 0, true); }
@@ -66,10 +68,10 @@ export function buildItems(seed = 7) {
   const inG = (m = .7) => [rr(GARDEN.x0 + m, GARDEN.x1 - m), rr(GARDEN.z0 + m, GARDEN.z1 - m)];
   const safe = (x, z, r) => Math.hypot(x, z - 11.4) > r;
   // さいしょの みち（まっすぐ まえに ならぶ）
-  for (let i = 0; i < 7; i++) put('berry', Math.sin(i * .5) * .35, 10.5 - i * .42, 0, 1, 0);
+  { const row = { n: 0, c: 0, t: -9 }; for (let i = 0; i < 7; i++) inRow(row, put('berry', Math.sin(i * .5) * .35, 10.5 - i * .42, 0, 1, 0)); }
   for (const [x, z] of [[-.75, 8.9], [.95, 7.9], [-.35, 6.4]]) put('pebble', x, z, R() * 6, 1, 0);
   // つぶの れつ：なぞって ころがると きもちいい
-  const arcs = (type, n, len, step, wig) => { for (let k = 0; k < n; k++) { let [x, z] = inG(1.4), a = R() * 6.28, w = rr(-wig, wig); for (let i = 0; i < len; i++) { if (x > GARDEN.x0 + .5 && x < GARDEN.x1 - .5 && z > GARDEN.z0 + .6 && z < GARDEN.z1 - .5 && safe(x, z, .45)) put(type, x, z, R() * 6.28, rr(.9, 1.12), .03); x += Math.cos(a) * step; z += Math.sin(a) * step; a += w; } } };
+  const arcs = (type, n, len, step, wig) => { for (let k = 0; k < n; k++) { let [x, z] = inG(1.4), a = R() * 6.28, w = rr(-wig, wig); const row = { n: 0, c: 0, t: -9 }; for (let i = 0; i < len; i++) { if (x > GARDEN.x0 + .5 && x < GARDEN.x1 - .5 && z > GARDEN.z0 + .6 && z < GARDEN.z1 - .5 && safe(x, z, .45)) inRow(row, put(type, x, z, R() * 6.28, rr(.9, 1.12), .03)); x += Math.cos(a) * step; z += Math.sin(a) * step; a += w; } } };
   arcs('berry', 13, 8, .34, .22); arcs('acorn', 13, 7, .4, .22); arcs('candy', 8, 7, .45, .25); arcs('leaf', 6, 5, .45, .3); arcs('mikan', 10, 6, .5, .25);
   arcs('duck', 5, 5, .55, .3); arcs('pinecone', 6, 4, .55, .4);
   const scat = (type, n, r0 = 1) => { for (let i = 0, t = 0; i < n && t < n * 12; t++) { const [x, z] = inG(); if (safe(x, z, r0) && put(type, x, z, undefined, undefined, .12)) i++; } };
@@ -77,7 +79,7 @@ export function buildItems(seed = 7) {
 
   // ===== まち =====
   const HS = ['houseA', 'houseB', 'houseC'];
-  const run = (type, x, z, dx, dz, n, step) => { for (let i = 0; i < n; i++) put(type, x + dx * i * step, z + dz * i * step, Math.atan2(dx, dz) + rr(-.2, .2), rr(.92, 1.1), .08); };
+  const run = (type, x, z, dx, dz, n, step) => { const row = { n: 0, c: 0, t: -9 }; for (let i = 0; i < n; i++) inRow(row, put(type, x + dx * i * step, z + dz * i * step, Math.atan2(dx, dz) + rr(-.2, .2), rr(.92, 1.1), .08)); };
   const special = { '-1,-1': 'school', '1,-1': 'park', '-2,0': 'shrine', '0,-3': 'station', '2,-2': 'wheel', '-1,-2': 'shops', '0,-2': 'center', '1,-2': 'shops', '1,0': 'shops', '-2,-3': 'flats', '2,1': 'flats', '-3,-1': 'park', '3,0': 'shops', '-1,2': 'shops', '3,-3': 'flats', '-2,2': 'flats', '1,3': 'park', '2,3': 'flats', '0,2': 'shops', '-3,3': 'shrine', '3,2': 'school' };
   for (let bi = BX[0]; bi <= BX[1]; bi++) for (let bj = BZ[0]; bj <= BZ[1]; bj++) {
     const cx = bi * PITCH, cz = bj * PITCH, kind = special[bi + ',' + bj] || 'home';

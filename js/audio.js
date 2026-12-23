@@ -13,15 +13,22 @@ export function init() {
   const bb = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate); { const d = bb.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { v = v * .985 + (Math.random() * 2 - 1) * .13; d[i] = v; } }
   const mk = (buf, type, f, q) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(sfx); s.start(); return { fl, g }; };
   roll = { low: mk(bb, 'lowpass', 300, .8), hi: mk(nb, 'bandpass', 2600, .7), wind: mk(nb, 'bandpass', 500, .5) };
+  for (const n of VOICES) fetch(`voice/${n}.mp3?v=20261223d`).then(r => r.arrayBuffer()).then(b => new Promise((ok, ng) => ac.decodeAudioData(b, ok, ng))).then(a => vbuf[n] = a).catch(() => { });
   document.addEventListener('visibilitychange', () => { document.hidden ? ac.suspend() : ac.resume(); });
 }
 const now = () => ac.currentTime;
+// こえ：chibi-tts で作っておいた mp3（tools/voice.mjs）
+const VOICES = ['omycar', 'mycar', 'konaide', 'abunai'], vbuf = {}; let vsrc = null, vEnd = 0;
+export function hush() { try { vsrc?.stop(); } catch (e) { } vEnd = 0; }
 function env(g, t, a, p, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(p, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
 function tone(f, t, d, v, type = 'sine', o = {}) { const s = ac.createOscillator(), g = ac.createGain(); s.type = type; s.frequency.setValueAtTime(f, t); if (o.to) s.frequency.exponentialRampToValueAtTime(o.to, t + (o.tt || d)); env(g, t, o.a || .003, v, d); let n = s; if (o.lp) { const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = o.lp; s.connect(l); n = l; } if (o.vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5.6; lg.gain.value = f * o.vib; l.connect(lg); lg.connect(s.frequency); l.start(t); l.stop(t + d + .1); } if (o.det) s.detune.value = o.det; n.connect(g); g.connect(o.bus || sfx); if (o.rev) { const r = ac.createGain(); r.gain.value = o.rev; g.connect(r); r.connect(rev); } s.start(t); s.stop(t + (o.a || 0) + d + .05); }
 function noise(t, d, v, type, f, q = 1, o = {}) { const s = ac.createBufferSource(); s.buffer = nb; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + d); fl.Q.value = q; const g = ac.createGain(); env(g, t, o.a || .002, v, d); s.connect(fl); fl.connect(g); g.connect(o.bus || sfx); if (o.rev) { const r = ac.createGain(); r.gain.value = o.rev; g.connect(r); r.connect(rev); } s.start(t, Math.random() * 1.2); s.stop(t + d + .1); }
 // ===== こうかおん =====
 const PENTA = [0, 2, 4, 7, 9]; let lastEat = 0, bigT = 0;
 export const S = {
+  voice(n, rate = 1) { if (!ac || !vbuf[n] || now() < vEnd) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = vbuf[n]; s.playbackRate.value = rate; g.gain.value = 1.25; s.connect(g); g.connect(master); s.start(); vsrc = s; vEnd = now() + vbuf[n].duration / rate + .3; duck(.5, .8); },
+  chain(c) { if (!ac) return; const t = now(), m = 79 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][Math.min(c - 3, 9)]; tone(mtof(m), t + .03, .28, .15, 'sine', { rev: .5 }); tone(mtof(m + 12), t + .06, .2, .06, 'sine', { rev: .5 }); },
+  row() { if (!ac) return; const t = now(); [72, 76, 79, 84, 88].forEach((m, i) => { tone(mtof(m), t + i * .07, .35, .14, 'square', { lp: 3200, rev: .4 }); tone(mtof(m + 12), t + i * .07, .2, .06, 'sine', { rev: .6 }); }); noise(t + .3, .5, .1, 'highpass', 5000, .7, { rev: .5 }); },
   eat(combo, q, kind, rel) {
     if (!ac) return; const t = now(); if (t - lastEat < .032) return; lastEat = t;
     const i = Math.min(combo - 1, 24), oct = q < .6 ? 72 : q < 3 ? 65 : 60, f = mtof(oct + 12 * Math.floor(i / 5) * (i < 15 ? 1 : 1) - (i >= 15 ? 12 : 0) + PENTA[i % 5]);

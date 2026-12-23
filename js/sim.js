@@ -1,6 +1,6 @@
 // ゲームの なかみ（うごき・のみこむ・われる）。えがく部分とは べつなので node でも ためせる
-import { CFG, TYPES, V } from './cfg.js?v=20261223c';
-import { H, buildItems, GARDEN, PEAK, TOWN, TRACKZ, PITCH, isRoad, rng } from './world.js?v=20261223c';
+import { CFG, TYPES, V } from './cfg.js?v=20261223d';
+import { H, buildItems, GARDEN, PEAK, TOWN, TRACKZ, PITCH, isRoad, rng } from './world.js?v=20261223d';
 const cl = (v, a, b) => v < a ? a : v > b ? b : v;
 const CELL = [1.2, 12];
 
@@ -54,6 +54,7 @@ export function createSim(seed = 7, rseed = 1) {
     const rel = cl(o.q / S.R, .15, 1.2);
     if (S.turbo <= 0 && S.gauge < 1) { S.gauge += CFG.combo.gauge * (.55 + rel * .6) * (1 + Math.min(S.combo, 25) * .035) * (S.act === 3 ? .8 : 1); if (S.gauge >= 1) { S.gauge = 1; emit('ready'); } }
     emit('eat', { o, combo: S.combo, rel });
+    const w = o.row; if (w && w.n >= 4) { w.c = S.t - w.t < CFG.row.wait ? w.c + 1 : 1; w.t = S.t; if (w.c === w.n) { grow(o.q, w.n * CFG.row.grow); if (S.turbo <= 0 && S.gauge < 1) { S.gauge = Math.min(1, S.gauge + CFG.row.gauge); if (S.gauge >= 1) emit('ready'); } emit('row', { o, n: w.n }); } else if (w.c >= 3) emit('chain', { o, c: w.c, n: w.n }); }
     if (o.type === 'cat' || o.type === 'dog' || o.type === 'crow') S.esc.push({ o, t: 1.7 });
     grow(o.q, S.act === 3 ? .75 : 1);
     if (rel > .8 && S.act < 3 && o.q > .5) S.stop = Math.max(S.stop, .035);
@@ -149,8 +150,8 @@ export function createSim(seed = 7, rseed = 1) {
   function escapes(dt) { // まきこまれた どうぶつは すぐ にげだす
     for (let i = S.esc.length - 1; i >= 0; i--) {
       const e = S.esc[i]; if ((e.t -= dt) > 0) continue; S.esc.splice(i, 1);
-      const o = e.o, a = S.yaw + (rnd() < .5 ? 1 : -1) * (1.3 + rnd() * .5), dx = -Math.sin(a), dz = -Math.cos(a);
-      o.on = true; o.s = cl(S.R * .5 / TYPES[o.type].h, 1, 3); o.x = S.x + dx * (S.R + .2); o.z = S.z + dz * (S.R + .2); o.y = o.type === 'crow' ? S.y + S.R : H(o.x, o.z); o.ry = Math.atan2(dx, dz);
+      const o = e.o, a = S.yaw + (rnd() < .5 ? 1 : -1) * (1.6 + rnd() * .4), dx = -Math.sin(a), dz = -Math.cos(a);
+      o.on = true; o.s = cl(S.R * .5 / TYPES[o.type].h, 1, 3); o.x = S.x + dx * S.R * .7; o.z = S.z + dz * S.R * .7; o.y = S.y + S.R * .75; o.mv.g = 10 + S.R * 6; o.mv.vy = Math.sqrt(2 * o.mv.g * (S.R * .9 + .6)); // 玉の 上のほうから とびだす o.ry = Math.atan2(dx, dz);
       o.mv.flee = 3.2; o.mv.vx = dx * (V(S.R) * 1.15 + 1.5); o.mv.vz = dz * (V(S.R) * 1.15 + 1.5); o.mv.sp = 3; emit('escape', { o });
     }
   }
@@ -186,7 +187,7 @@ export function createSim(seed = 7, rseed = 1) {
     const cy = Math.cos;
     for (const o of movers) {
       const m = o.mv;
-      if (m.flee > 0) { if (!o.on) continue; m.flee -= dt; o.x += m.vx * dt; o.z += m.vz * dt; o.y = m.k === 'crow' ? o.y + (2 + o.s) * dt : H(o.x, o.z); if (m.flee <= 0) o.on = false; continue; }
+      if (m.flee > 0) { if (!o.on) continue; m.flee -= dt; o.x += m.vx * dt; o.z += m.vz * dt; if (m.k === 'crow') o.y += (2 + o.s) * dt; else { m.vy -= m.g * dt; o.y += m.vy * dt; const h = H(o.x, o.z); if (o.y <= h) { o.y = h; m.vy = 0; } } if (m.flee <= 0) o.on = false; continue; }
       if (m.k === 'crow') continue;
       if (m.k === 'boulder') {
         if (!o.on) continue; const e = 2, gx = (H(o.x + e, o.z) - H(o.x - e, o.z)) / 4, gz = (H(o.x, o.z + e) - H(o.x, o.z - e)) / 4;

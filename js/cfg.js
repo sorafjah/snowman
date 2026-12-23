@@ -1,5 +1,5 @@
 // ちょうせい値は ここに あつめる
-export const VERSION = '2026-12-23c';
+export const VERSION = '2026-12-23d';
 export const CFG = {
   startR: 0.12,
   speed: { k: 5.0, p: 0.7, accel: 3.4, brake: 2.6 },   // はやさ = k * R^p
@@ -17,6 +17,7 @@ export const CFG = {
   final: { time: 55, speed: 1.45, reach: 1.15 },
   reach: 0.93,              // ふむ はんい（半径の何ばいまで）。大きくすると 吸いよせに 見える
   downhill: 1.9,            // くだり坂の はやくなりかた
+  row: { wait: 3, grow: 0.5, gauge: 0.3 }, // 列：wait秒いないに つぎを とる。ぜんぶ とると grow×こ数ぶん よけいに 大きくなる
   crow: { first: 24, every: 15, eatR: 0.75, loss: 0.09 }, // おじゃまカラス（eatR より大きいと まきこめる）
   mountSpeed: 1.3,
   cam: { pitch: 0.72, dist: 10.5, distTall: 11.5, zoom: 0.9 }, // 見おろす角度・きょり・大きくなったとき ひく はやさ

@@ -1,6 +1,6 @@
 // 見た目：もの・雪・空の いろ
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js';
-import { GRID, HG, TOWN, TRACKZ, PEAK } from './world.js?v=20261223c';
+import { GRID, HG, TOWN, TRACKZ, PEAK } from './world.js?v=20261223d';
 export const U = {
   uT: { value: 0 }, uR: { value: .12 }, uCR: { value: .12 }, uCamP: { value: new THREE.Vector3() }, uBall: { value: new THREE.Vector3() }, uEat: { value: 1 }, uNight: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) },
   uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uRidge: { value: new THREE.Color() },
@@ -11,7 +11,7 @@ float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2
 `;
 export function itemMat(T, stuck) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const u = { uNeed: { value: T.q }, uSnow: { value: T.sn }, uH: { value: T.h }, uUn: { value: -99 } };
+  const u = { uNeed: { value: T.q }, uSnow: { value: T.sn }, uH: { value: T.h }, uUn: { value: -99 }, uOcc: { value: T.t === 'cat' || T.t === 'dog' ? 0 : 1 } };
   m.userData.u = u;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, u);
@@ -32,9 +32,9 @@ export function itemMat(T, stuck) {
       .replace('#include <project_vertex>', `#include <project_vertex>
       vWP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying float vGlow; varying vec3 vWN, vWP; varying float vCan; varying vec3 vL; uniform float uSnow,uNight,uR,uCR,uT; uniform vec3 uCamP,uBall;${NOISE}`)
+      varying float vGlow; varying vec3 vWN, vWP; varying float vCan; varying vec3 vL; uniform float uSnow,uNight,uR,uCR,uT,uOcc; uniform vec3 uCamP,uBall;${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      ${stuck ? '' : `{ vec3 ab=uBall-uCamP; float L=dot(ab,ab), t=dot(vWP-uCamP,ab)/L; if(t<.93){ float d=length(vWP-(uCamP+ab*clamp(t,0.,1.))); float rr=mix(uCR*2.2,uR*1.5,clamp(t,0.,1.)); float a=smoothstep(rr*.75,rr*1.5,d); float ig=fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584)))); if(a<ig*.98+.01) discard; } }`}
+      ${stuck ? '' : `{ vec3 ab=uBall-uCamP; float L=dot(ab,ab), t=dot(vWP-uCamP,ab)/L; if(uOcc>.5&&t<.93){ float d=length(vWP-(uCamP+ab*clamp(t,0.,1.))); float rr=mix(uCR*2.2,uR*1.5,clamp(t,0.,1.)); float a=smoothstep(rr*.75,rr*1.5,d); float ig=fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584)))); if(a<ig*.98+.01) discard; } }`}
       float cap=smoothstep(.42,.62,vWN.y+(vn(vWP.xz*3.+vWP.y)-.5)*.3)*uSnow; ${stuck ? `{ vec3 l=vL/uR; float r=length(l)+(vn(l.xy*7.+l.z*3.)-.5)*.34; cap=max(cap*.8,smoothstep(1.13,1.0,r)); }` : ''}
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.96,1.),clamp(cap,0.,1.)); float gK=1.-clamp(cap,0.,1.);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
