@@ -1,6 +1,6 @@
 // ゲームの なかみ（うごき・のみこむ・われる）。えがく部分とは べつなので node でも ためせる
-import { CFG, TYPES, V } from './cfg.js?v=20261223a';
-import { H, buildItems, GARDEN, PEAK, TOWN, TRACKZ, PITCH, isRoad, rng } from './world.js?v=20261223a';
+import { CFG, TYPES, V } from './cfg.js?v=20261223b';
+import { H, buildItems, GARDEN, PEAK, TOWN, TRACKZ, PITCH, isRoad, rng } from './world.js?v=20261223b';
 const cl = (v, a, b) => v < a ? a : v > b ? b : v;
 const CELL = [1.2, 12];
 
@@ -21,7 +21,7 @@ export function createSim(seed = 7, rseed = 1) {
   mk('dog', -8.6, -3.6, { k: 'dog', w: 2 }); mk('dog', 7, -1.5, { k: 'dog', w: 3 });
   for (let i = 0; i < 34; i++) {
     const ax = i % 2, n = ax ? -4 + (i * 5 % 8) : -4 + (i * 3 % 8), line = n * PITCH + 24, dir = i % 4 < 2 ? 1 : -1, truck = i % 6 === 5;
-    const o = mk(truck ? 'truck' : 'car', 0, 0, { k: 'car', ax, line: line + dir * (ax ? 1.8 : -1.8), dir, sp: 8 + (i % 3) * 1.5, u: (i * 53 % 336) - 168 });
+    const o = mk(truck ? 'truck' : 'car', 0, 0, { k: 'car', ax, line: line + dir * (ax ? 1.8 : -1.8), dir, sp: 5 + (i % 3), u: (i * 53 % 336) - 168 });
   }
   for (let i = 0; i < 5; i++) mk('train', -900, TRACKZ, { k: 'train', i });
   for (let i = 0; i < 9; i++) { const o = mk('boulder', 0, -999, { k: 'boulder', vx: 0, vz: 0, life: 0 }); o.on = false; }
@@ -74,12 +74,10 @@ export function createSim(seed = 7, rseed = 1) {
     if (S.comboT > 0) { S.comboT -= dt; if (S.comboT <= 0) S.combo = 0; }
     // --- そうさ ---
     let mag = Math.hypot(inp.x, inp.y), ix = inp.x, iy = inp.y; if (mag > 1) { ix /= mag; iy /= mag; mag = 1; } if (mag < .08) mag = 0;
-    if (mag) { // yaw=カメラの むき（0 で -z のほう）
-      const back = iy < -.55; S.yaw -= (ix * CFG.speed.turn + (back ? Math.sign(ix || 1) * 1.0 : 0)) * dt * (iy < 0 ? 1.1 : 1);
-    }
+    // カメラの むきは 固定（yaw: 0=北, なだれだけ π=南）。指の むき＝すすむ むき
     const sy = Math.sin(S.yaw), cy = Math.cos(S.yaw), wx = -sy * iy + cy * ix, wz = -cy * iy - sy * ix;
     const e = Math.max(.6, S.R * .4); S.gx = (H(S.x + e, S.z) - H(S.x - e, S.z)) / (2 * e); S.gz = (H(S.x, S.z + e) - H(S.x, S.z - e)) / (2 * e);
-    const sp0 = Math.hypot(S.vx, S.vz), vb = V(S.R) * (S.turbo > 0 ? CFG.turbo.speed : 1) * (S.act === 3 ? CFG.final.speed : 1);
+    const sp0 = Math.hypot(S.vx, S.vz), vb = V(S.R) * (S.turbo > 0 ? CFG.turbo.speed : 1) * (S.act === 3 ? CFG.final.speed : S.act === 2 ? CFG.mountSpeed : 1);
     let tx = 0, tz = 0;
     if (mag) { const dx = wx / mag, dz = wz / mag, up = dx * S.gx + dz * S.gz, f = cl(1 - up * (up > 0 ? .34 : .75), .6, 1.5); tx = dx * mag * vb * f; tz = dz * mag * vb * f; }
     tx -= S.gx * vb * (mag ? .22 : .9); tz -= S.gz * vb * (mag ? .22 : .9);
@@ -141,7 +139,7 @@ export function createSim(seed = 7, rseed = 1) {
     S.peakT += dt; const u = cl(S.peakT / 1.6, 0, 1), k = u * u * (3 - 2 * u);
     S.x = S.x0 + (PEAK.x - S.x0) * k; S.z = S.z0 + (PEAK.z + 12 - S.z0) * k; S.R = S.r0 + (S.r1 - S.r0) * cl((S.peakT - .8) / 2.4, 0, 1); S.vx = S.vz = S.vy = 0; S.y = H(S.x, S.z) + S.R;
     if (S.R > S.camR * CFG.tier) { S.camR = S.R; }
-    let dy = Math.PI - S.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); S.yaw += dy * (1 - Math.exp(-2.6 * dt));
+    if (S.peakT > 1.9 && S.yaw !== Math.PI) { S.yaw = Math.PI; emit('turn'); }
     if (S.peakT > 4.3) { S.mode = 'play'; S.camR = S.R; S.yaw = Math.PI; S.vz = V(S.R) * .8; S.gauge = 1; go(3); emit('ready'); }
   }
   let trainU = -400, bT = 0;
@@ -161,7 +159,7 @@ export function createSim(seed = 7, rseed = 1) {
         if (m.ax) { o.x = m.u; o.z = m.line; o.ry = m.dir > 0 ? Math.PI / 2 : -Math.PI / 2; m.vx = m.dir * m.sp; m.vz = 0; } else { o.z = m.u; o.x = m.line; o.ry = m.dir > 0 ? 0 : Math.PI; m.vz = m.dir * m.sp; m.vx = 0; } o.y = H(o.x, o.z);
         relink(o);
       } else if (m.k === 'train') {
-        if (m.i === 0) { trainU += 21 * dt; if (trainU > 380) trainU = -420; } o.x = trainU - m.i * 13.4; o.z = TRACKZ; o.y = H(o.x, o.z); o.ry = Math.PI / 2; m.vx = 21; m.vz = 0; o.hide = Math.abs(o.x) > 235; relink(o);
+        if (m.i === 0) { trainU += 13 * dt; if (trainU > 380) trainU = -420; } o.x = trainU - m.i * 13.4; o.z = TRACKZ; o.y = H(o.x, o.z); o.ry = Math.PI / 2; m.vx = 13; m.vz = 0; o.hide = Math.abs(o.x) > 235; relink(o);
       } else if (S.act === 0 || S.R < 5) { // ねこ・いぬ
         m.w -= dt; const dx = S.x - o.x, dz = S.z - o.z, d = Math.hypot(dx, dz), big = S.R >= o.q; let sp = 0, ang = o.ry;
         if (big && d < 3.5) { sp = m.k === 'cat' ? 2.6 : 3; ang = Math.atan2(-dx, -dz); if (m.k === 'cat' && (m.y = 1)) ang += Math.sin(S.t * 2 + o.id) * .7; }

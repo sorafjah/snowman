@@ -1,10 +1,10 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js';
-import { CFG, TYPES, V, VERSION } from './cfg.js?v=20261223a';
-import { H, PEAK, isRoad } from './world.js?v=20261223a';
-import { createSim } from './sim.js?v=20261223a';
-import { buildGeo, TINTS, B } from './models.js?v=20261223a';
-import { U, itemMat, ballMat, makeGround, makeSky, applyPal } from './shade.js?v=20261223a';
-import * as AU from './audio.js?v=20261223a';
+import { CFG, TYPES, V, VERSION } from './cfg.js?v=20261223b';
+import { H, PEAK, isRoad } from './world.js?v=20261223b';
+import { createSim } from './sim.js?v=20261223b';
+import { buildGeo, TINTS, B } from './models.js?v=20261223b';
+import { U, itemMat, ballMat, makeGround, makeSky, applyPal } from './shade.js?v=20261223b';
+import * as AU from './audio.js?v=20261223b';
 const $ = s => document.querySelector(s), cl = (v, a, b) => v < a ? a : v > b ? b : v, sm = v => { v = cl(v, 0, 1); return v * v * (3 - 2 * v); };
 const Q = new URLSearchParams(location.search).get('q');
 const cv = $('#c'), ren = new THREE.WebGLRenderer({ canvas: cv, antialias: Q !== 'lo', powerPreference: 'high-performance' });
@@ -133,7 +133,7 @@ function events() {
     else if (e.k === 'tier') { AU.S.tier(Math.round(Math.log(S.R / .12) / Math.log(1.5))); ringT = 0; ringC = 0; bMat.userData.u.uFlash.value = .22; $('#size').classList.remove('up'); void $('#size').offsetWidth; $('#size').classList.add('up'); }
     else if (e.k === 'ready') { AU.S.ready(); if (G.turboSeen < 2) $('#tap').classList.add('show'); } else if (e.k === 'turbo') { G.turboSeen++; AU.S.turbo(); AU.setTurbo(true); ringT = 0; ringC = 1; $('#tap').classList.remove('show'); G.shake = .12; } else if (e.k === 'turboEnd') AU.setTurbo(false);
     else if (e.k === 'act') { if (e.a === 1) { label('まち'); AU.S.act(); AU.song(1); } if (e.a === 2) { label('やま', 'てっぺんの ★ へ'); AU.S.act(); AU.song(2); } if (e.a === 3) { label('まちを まるごと', 'まきこめ！'); AU.S.act(); AU.song(3); $('#fin').classList.add('show'); star.visible = false; } }
-    else if (e.k === 'toMount') { label('やまへ！'); AU.S.ready(); } else if (e.k === 'peak') { AU.S.rumble(); AU.S.star(2); star.visible = false; for (let i = 0; i < 40; i++) puff(star.position.x + rn(7), star.position.y + rn(7), star.position.z + rn(2), rn(26), rn(26) + 8, rn(26), 1.6, 1.3, 1, .8, .25, 1, { add: 1, g: 14, gr: -.6 }); $('#tap').classList.remove('show'); } else if (e.k === 'end') { AU.setTurbo(false); AU.song(4); $('#hud').classList.add('end'); $('#tap').classList.remove('show'); }
+    else if (e.k === 'toMount') { label('やまへ！'); AU.S.ready(); } else if (e.k === 'turn') { snapCam = true; G.cyaw = S.yaw; refresh(); } else if (e.k === 'peak') { AU.S.rumble(); AU.S.star(2); star.visible = false; for (let i = 0; i < 40; i++) puff(star.position.x + rn(7), star.position.y + rn(7), star.position.z + rn(2), rn(26), rn(26) + 8, rn(26), 1.6, 1.3, 1, .8, .25, 1, { add: 1, g: 14, gr: -.6 }); $('#tap').classList.remove('show'); } else if (e.k === 'end') { AU.setTurbo(false); AU.song(4); $('#hud').classList.add('end'); $('#tap').classList.remove('show'); }
   }
   sim.ev.length = 0;
 }
@@ -153,17 +153,17 @@ function showRes() {
   $('#rt').textContent = t; const h = S.R * 4.4; $('#rs').innerHTML = `${h.toFixed(0)}<small>m の ゆきだるま</small>`; $('#rp').innerHTML = `まち <b>${p}</b>%`; const nw = h > G.rec; $('#rb').textContent = G.rec ? (nw ? 'じこベスト こうしん！' : `ベスト ${G.rec.toFixed(0)}m`) : ''; G.rec = Math.max(G.rec, h);
   const st = $('#st'); st.innerHTML = '★★★'.split('').map((c, i) => `<span class="${i < S.stars ? 'y' : ''}" style="animation-delay:${.35 + i * .32}s">★</span>`).join(''); for (let i = 0; i < S.stars; i++) setTimeout(() => AU.S.star(i), 380 + i * 320); $('#res').classList.add('show');
 }
-function camera(dt) {
-  const R = S.R, por = cam.aspect < .85, end = S.mode === 'end' && S.endT > .5, pk = S.mode === 'peak' ? sm(S.peakT / 1.6) * (1 - sm((S.peakT - 3.7) / .6) * .0) : 0;
-  G.cr += (S.camR - G.cr) * (snapCam ? 1 : 1 - Math.exp(-2.4 * dt)); const cr = G.cr * .72 + R * .28;
-  let dy = S.yaw - G.cyaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); G.cyaw += dy * (snapCam ? 1 : 1 - Math.exp(-9 * dt)); if (end) { G.cyaw = (G.eyaw ?? G.cyaw) + Math.sin(Math.max(0, S.endT - 1.2) * .28) * .42; S.yaw = G.cyaw; }
-  const sp = Math.hypot(S.vx, S.vz) / V(R), tf = (por ? 60 : 48) + (S.turbo > 0 ? 9 : 0) + (S.act === 3 && S.mode === 'play' ? 5 : 0) + cl(sp - .8, 0, 1) * 4; G.fov += (tf - G.fov) * (snapCam ? 1 : 1 - Math.exp(-4 * dt)); if (Math.abs(cam.fov - G.fov) > .01) { cam.fov = G.fov; } 
-  const fx = -Math.sin(G.cyaw), fz = -Math.cos(G.cyaw), e = cr * 4, sl = S.mode === 'play' ? cl((H(S.x + fx * e, S.z + fz * e) - H(S.x - fx * e * .5, S.z - fz * e * .5)) / (e * 1.5), -.6, .6) : 0; G.slope += (sl - G.slope) * (snapCam ? 1 : 1 - Math.exp(-2.5 * dt));
-  let D = cr * (por ? 9.6 : 8.4) * (1 + pk * .55), pit = .40 - pk * .02 - G.slope * .30, ly = cr * (por ? 1.5 : 1.0); if (end) { const k = sm((S.endT - .5) / 1.5); D = cr * (9.6 + (por ? 3.2 : 1.5) * k); pit = .40 - .20 * k; ly = cr * (1.5 + (por ? 0.0 : -.3) * k); }
-  const tx0 = S.x, tz0 = S.z, k = snapCam ? 1 : 1 - Math.exp(-14 * dt), ky = snapCam ? 1 : 1 - Math.exp(-(S.ground ? 11 : 5) * dt); G.cx += (tx0 - G.cx) * 1; G.cz += (tz0 - G.cz) * 1; G.cy += (S.y - G.cy) * ky;
+function camera(dt) { // 向きも かたむきも 変えない。大きくなる分だけ ゆっくり ひく
+  const R = S.R, por = cam.aspect < .85, end = S.mode === 'end' && S.endT > .5, C = CFG.cam;
+  G.cr += (R - G.cr) * (snapCam ? 1 : 1 - Math.exp(-C.zoom * dt)); const cr = G.cr;
+  G.cyaw = S.yaw; G.fov = por ? 58 : 48; cam.fov = G.fov;
+  const fx = -Math.sin(G.cyaw), fz = -Math.cos(G.cyaw), k = end ? sm((S.endT - .5) / 1.8) : 0;
+  const D = cr * (por ? C.distTall : C.dist) * (1 + k * .1), pit = C.pitch - k * .5, ly = cr * (.6 + k * (por ? .9 : .7)), ahead = cr * 1.4 * (1 - k);
+  const gy = H(S.x, S.z) + R; G.cy += (gy - G.cy) * (snapCam ? 1 : 1 - Math.exp(-4 * dt)); // ジャンプでは ゆれない
+  G.cx = S.x; G.cz = S.z;
   v1.set(G.cx - fx * D * Math.cos(pit), G.cy + D * Math.sin(pit), G.cz - fz * D * Math.cos(pit)); const gh = H(v1.x, v1.z) + cr * 1.6; if (v1.y < gh) v1.y = gh;
-  G.shake *= Math.exp(-7 * dt); const sh = G.shake * cr; cam.position.set(v1.x + rn(sh), v1.y + rn(sh), v1.z + rn(sh));
-  v2.set(G.cx + fx * cr * 2.4, G.cy + ly + G.slope * cr * 2.4, G.cz + fz * cr * 2.4); if (end) v2.set(G.cx, G.cy + ly, G.cz); if (!G.started) v2.y -= cr * (por ? 1.9 : 1.2); cam.lookAt(v2); snapCam = false;
+  G.shake *= Math.exp(-9 * dt); const sh = G.shake * cr * .25; cam.position.set(v1.x + rn(sh), v1.y + rn(sh), v1.z);
+  v2.set(G.cx + fx * ahead, G.cy + ly, G.cz + fz * ahead); if (!G.started) v2.y -= cr * (por ? 1.9 : 1.2); cam.lookAt(v2); snapCam = false;
   cam.near = Math.max(.015, cr * .35); cam.far = 1500 + cr * 20; cam.updateProjectionMatrix(); uPx.value = HH * dpr / (2 * Math.tan(cam.fov * Math.PI / 360));
 }
 function frame(dt, draw = true) {
@@ -203,6 +203,7 @@ function frame(dt, draw = true) {
   const g = S.mode === 'play' && G.on ? sim.goal() : null; arrow.visible = !!g; if (g) { const an = Math.atan2(g.x - S.x, g.z - S.z), r = S.R * (2.1 + .18 * Math.sin(U.uT.value * 6)), x = S.x + Math.sin(an) * r, z = S.z + Math.cos(an) * r; arrow.position.set(x, H(x, z) + S.R * .28, z); arrow.scale.setScalar(S.R * .8); arrow.rotation.set(0, an + Math.PI, 0, 'YXZ'); const s2 = (H(x + Math.sin(an) * 2, z + Math.cos(an) * 2) - H(x, z)) / 2; arrow.rotation.x = Math.atan(s2); }
   star.position.set(PEAK.x, PEAK.h + 15 + Math.sin(U.uT.value * 2), PEAK.z); star.rotation.y = U.uT.value * 1.3; star.scale.setScalar(8);
   if (S.mode === 'end') endSeq(dt);
+  $('#wipe').style.opacity = S.mode === 'peak' ? Math.max(0, 1 - Math.abs(S.peakT - 1.9) / .45).toFixed(2) : 0;
   // もじ
   dispR += (S.R - dispR) * .25; if (G.frame % 3 === 0) { const f = fmt(dispR), k = f.join(''); if (k !== G.txt) { G.txt = k; $('#size').innerHTML = `${f[0]}<small>${f[1]}</small>`; } $('#gz').style.transform = `scaleX(${cl(S.gauge, 0, 1).toFixed(3)})`; $('#gauge').classList.toggle('full', S.gauge >= 1 || S.turbo > 0);
     if (S.act === 3) { const p = Math.round(S.bdHit / S.bdAll * 100); if (p !== G.p) { G.p = p; $('#pct b').textContent = p; } $('#tbar i').style.transform = `scaleX(${(S.left / CFG.final.time).toFixed(3)})`; const s = Math.ceil(S.left); if (S.mode === 'play' && s <= 5 && s !== G.lastSec && s > 0) { G.lastSec = s; AU.S.count(); const e = $('#cd'); e.textContent = s; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); } } }

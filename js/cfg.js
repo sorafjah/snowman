@@ -1,21 +1,23 @@
 // ちょうせい値は ここに あつめる
-export const VERSION = '2026-12-23a';
+export const VERSION = '2026-12-23b';
 export const CFG = {
   startR: 0.12,
-  speed: { k: 7.6, p: 0.7, accel: 3.4, brake: 1.7, turn: 2.0 },   // はやさ = k * R^p
+  speed: { k: 5.0, p: 0.7, accel: 3.4, brake: 2.6 },   // はやさ = k * R^p
   hop: 1.7,                 // ジャンプの高さ（雪玉の半径の何ばい）
   crack: { speed: 0.42, min: 0.07, max: 0.17, back: 0.55, safe: 1.1 }, // われる はやさ / ちぢむ割合 / かけらで もどる割合 / むてき秒
-  gain: [0.062, 0.085, 0.10, 0.075],    // エリアごとの 大きくなりやすさ（にわ・まち・やま・なだれ）
+  gain: [0.092, 0.125, 0.15, 0.09],    // エリアごとの 大きくなりやすさ（にわ・まち・やま・なだれ）
   cap: [0.6, 2.9, 7.0, 90], capMax: [1.3, 4.6, 9.5, 99], // cap から 育ちにくくなり capMax で とまる（つぎの場所へ いきたくなる）
-  snowGain: 0.0011,         // あたらしい雪の上を ころがったときの 成長
-  assist: { after: [28, 38, 24, 99], over: 16, max: 4 }, // おそい人は だんだん 育ちやすくする
+  snowGain: 0.0015,         // あたらしい雪の上を ころがったときの 成長
+  assist: { after: [30, 42, 30, 99], over: 16, max: 4 }, // おそい人は だんだん 育ちやすくする
   combo: { time: 1.15, gauge: 0.018, crackLoss: 0.4 },
-  turbo: { time: 4.6, speed: 1.42, eat: 1.5, reach: 1.4 },
+  turbo: { time: 5.0, speed: 1.25, eat: 1.5, reach: 1.4 },
   tier: 1.5,                // カメラが ひくタイミング（半径の比）
   mountainR: 2.5,           // この大きさで やまへの やじるし
   peakR: 6.4, peakGrow: 1.12,
-  final: { time: 52, speed: 1.2, reach: 1.38 },
-  stars: [40, 65, 85],      // まちの％で ほし
+  final: { time: 55, speed: 1.35, reach: 1.65 },
+  mountSpeed: 1.3,
+  cam: { pitch: 0.72, dist: 10.5, distTall: 11.5, zoom: 0.9 }, // 見おろす角度・きょり・大きくなったとき ひく はやさ
+  stars: [35, 55, 72],      // まちの％で ほし
 };
 export const V = R => CFG.speed.k * Math.pow(R, CFG.speed.p);
 
