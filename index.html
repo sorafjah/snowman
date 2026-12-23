@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#cfeaff">
+<title>雪玉ゴロゴロ大冒険</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;position:fixed;inset:0;background:#cfe6fb;touch-action:manipulation;overscroll-behavior:none;font-family:"BIZ UDPGothic",sans-serif;font-weight:700;color:#23406b}
+#c{position:absolute;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none}
+.ui{position:absolute;pointer-events:none}
+#hud{left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);text-align:center;opacity:0;transition:opacity .5s}#hud.show{opacity:1}#hud.end{opacity:0}
+#size{display:inline-block;font-size:44px;line-height:1;color:#fff;text-shadow:0 2px 0 #2c5a94,0 0 10px rgba(30,70,130,.55);font-variant-numeric:tabular-nums}#size small{font-size:.5em;margin-left:3px}
+#size.up{animation:up .7s}#size.ouch{animation:ou .45s}
+@keyframes up{30%{transform:scale(1.4);color:#ffe45c}}@keyframes ou{0%,50%{transform:translateX(-7px);color:#ff9a9a}25%,75%{transform:translateX(7px);color:#ff9a9a}}
+#gauge{width:108px;height:9px;margin:7px auto 0;border-radius:9px;background:rgba(30,60,110,.32);overflow:hidden;border:1.5px solid rgba(255,255,255,.75)}#gz{height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}#gauge.full #gz{background:linear-gradient(90deg,#ffb61f,#ffe45c)}#gauge.full{box-shadow:0 0 12px #ffcf3f}
+#fin{display:none;margin-top:9px}#fin.show{display:block}#pct{display:inline-block;font-size:22px;color:#fff;text-shadow:0 2px 0 #59306b,0 0 8px rgba(60,20,80,.6)}#pct b{font-size:38px;margin:0 2px 0 6px;font-variant-numeric:tabular-nums}#pct.hit{animation:hit .22s}@keyframes hit{40%{transform:scale(1.14)}}
+#tbar{width:min(62vw,300px);height:9px;border-radius:9px;margin:5px auto 0;background:rgba(40,20,70,.4);overflow:hidden}#tbar i{display:block;height:100%;background:linear-gradient(90deg,#ff7a4a,#ffd23a);transform-origin:left}
+#lab{left:0;right:0;top:24%;text-align:center;opacity:0;color:#fff;text-shadow:0 3px 0 #2c5a94,0 0 18px rgba(20,60,120,.6)}#lab b{display:block;font-size:min(11.5vw,64px);white-space:nowrap}#lab i{font-style:normal;font-size:min(8vw,40px)}#lab.show{animation:lab 2.3s}
+@keyframes lab{0%{opacity:0;transform:scale(1.8)}12%{opacity:1;transform:scale(1)}78%{opacity:1;transform:scale(1.03)}100%{opacity:0;transform:scale(1.08)}}
+#cd{left:0;right:0;top:32%;text-align:center;font-size:110px;color:#fff;opacity:0;text-shadow:0 4px 0 #b3402a}#cd.show{animation:cd .9s}@keyframes cd{0%{opacity:0;transform:scale(1.7)}25%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(.85)}}
+#stk{left:0;top:0;opacity:0;transition:opacity .15s}#stk::before{content:"";position:absolute;width:112px;height:112px;left:-56px;top:-56px;border-radius:50%;border:3px solid rgba(255,255,255,.6);background:rgba(255,255,255,.13)}#knob{position:absolute;width:50px;height:50px;left:-25px;top:-25px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(30,60,110,.35)}
+.hint{left:50%;bottom:calc(env(safe-area-inset-bottom) + 4%);opacity:0;transition:opacity .4s;width:130px;margin-left:-65px;text-align:center}.hint.show{opacity:1}.hint svg{width:78px;filter:drop-shadow(0 3px 5px rgba(20,50,100,.45))}#drag svg{animation:dr 1.7s infinite ease-in-out}@keyframes dr{0%,12%{transform:translateY(26px)}55%,85%{transform:translateY(-34px)}100%{transform:translateY(26px);opacity:0}}
+#tap{color:#fff;font-size:27px;text-shadow:0 2px 0 #b06a00,0 0 10px #ff9c1a}#tap svg{animation:tp .6s infinite alternate}@keyframes tp{to{transform:scale(.84)}}
+#q{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 10px);width:42px;height:42px;border-radius:50%;border:2.5px solid #fff;background:rgba(60,110,175,.55);color:#fff;font:700 22px "BIZ UDPGothic",sans-serif}
+#ver{left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:9px;color:#fff;opacity:.65;font-weight:400;text-shadow:0 0 3px #2c5a94}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity .35s;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px)}.scr.show{opacity:1}.scr.show button{pointer-events:auto}
+#help{justify-content:space-between;background:linear-gradient(rgba(70,130,200,.28),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 50%,rgba(60,110,180,.35))}
+h1{margin-top:min(6.5vh,54px);text-align:center;color:#fff;font-size:min(12.4vw,74px);line-height:1.18;text-shadow:0 3px 0 #2f6bb0,0 5px 0 #24548c,0 0 24px rgba(30,80,150,.5);-webkit-text-stroke:0}h1 ruby{ruby-position:over}h1 rt{font-size:.24em;letter-spacing:.1em}h1 span{display:inline-block}h1 .g{animation:gr 2.6s infinite ease-in-out;color:#fff6c9}@keyframes gr{50%{transform:rotate(-3deg) translateY(-3px)}}
+.how{display:flex;gap:9px;width:100%;max-width:520px;margin-bottom:12px}.how div{flex:1;background:rgba(255,255,255,.93);border-radius:18px;padding:9px 4px 10px;text-align:center;font-size:min(3.7vw,16px);line-height:1.38;box-shadow:0 4px 14px rgba(30,70,130,.2)}.how svg{width:100%;height:62px;display:block;margin-bottom:4px}
+.bt{display:flex;flex-direction:column;align-items:center;width:100%}
+.big{border:0;border-radius:40px;padding:15px 0;width:min(74vw,300px);font:700 27px "BIZ UDPGothic",sans-serif;color:#fff;background:linear-gradient(#ffab3d,#ff7d1f);box-shadow:0 6px 0 #cc5a0c,0 10px 22px rgba(120,60,0,.3)}.big:active{transform:translateY(4px);box-shadow:0 2px 0 #cc5a0c}
+#res{justify-content:space-between;text-align:center;color:#fff}#res>div{width:100%}#rt{font-size:min(6.6vw,34px);text-shadow:0 2px 0 #2a2f6e,0 0 12px #1b2358;margin-top:4px}#rs{font-size:min(19vw,96px);line-height:1.1;text-shadow:0 4px 0 #2a2f6e,0 0 20px #1b2358}#rs small{font-size:.27em;margin-left:6px}#rp{font-size:20px;text-shadow:0 2px 0 #2a2f6e}#rp b{font-size:30px}#rb{font-size:16px;color:#ffe45c;text-shadow:0 2px 0 #2a2f6e;min-height:22px;margin-top:3px}
+#st{font-size:46px;line-height:1.1;margin-bottom:12px}#st span{color:rgba(20,25,70,.55);display:inline-block;margin:0 4px}#res.show #st .y{animation:sty .5s both}@keyframes sty{0%{transform:scale(0) rotate(-90deg);color:#fff}60%{transform:scale(1.5)}100%{transform:scale(1);color:#ffd62e;text-shadow:0 0 16px #ffb400}}
+#rot{display:none;position:absolute;inset:0;background:#4a90d9;color:#fff;font-size:26px;align-items:center;justify-content:center;gap:22px;z-index:9}body.rot #rot{display:flex}#rot i{width:44px;height:78px;border:4px solid #fff;border-radius:9px;animation:ro 2s infinite}@keyframes ro{0%,25%{transform:rotate(90deg)}65%,100%{transform:none}}
+#load{position:absolute;inset:0;background:#cfe6fb;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;line-height:1.8;transition:opacity .5s;z-index:8}body.ready #load{opacity:0;pointer-events:none}
+@media (max-height:600px) and (orientation:portrait){h1{margin-top:2px;font-size:11vw}.how svg{height:46px}.big{padding:12px 0;font-size:24px}#st{font-size:36px;margin-bottom:8px}}
+@media (orientation:landscape){h1{margin-top:0;font-size:min(8vw,13vh)}h1 br{display:none}#lab{top:16%}}
+@media (min-width:700px){#size{font-size:60px}#gauge{width:150px;height:12px}#q{width:52px;height:52px;font-size:27px}.how svg{height:84px}.how div{font-size:18px;padding:14px 8px}.how{max-width:640px;gap:14px}#pct{font-size:28px}#pct b{font-size:50px}}
+</style>
+</head>
+<body>
+<!-- build: 2026-12-23a -->
+<canvas id="c"></canvas>
+<div id="hud" class="ui"><div id="size">24<small>cm</small></div><div id="gauge"><div id="gz"></div></div><div id="fin"><div id="pct">まち<b>0</b>%</div><div id="tbar"><i></i></div></div></div>
+<div id="lab" class="ui"></div><div id="cd" class="ui"></div>
+<div id="drag" class="ui hint"><svg viewBox="0 0 60 70"><path d="M24 34V12a5 5 0 0 1 10 0v18l13 4c4 1 5 4 4 8l-3 14c-1 4-4 7-9 7H29c-4 0-7-2-9-5L10 42c-2-4 3-7 6-4z" fill="#fff" stroke="#2c5a94" stroke-width="3" stroke-linejoin="round"/></svg></div>
+<div id="tap" class="ui hint"><svg viewBox="0 0 60 70"><circle cx="29" cy="12" r="11" fill="none" stroke="#ffd23a" stroke-width="4"/><path d="M24 34V12a5 5 0 0 1 10 0v18l13 4c4 1 5 4 4 8l-3 14c-1 4-4 7-9 7H29c-4 0-7-2-9-5L10 42c-2-4 3-7 6-4z" fill="#fff" stroke="#b06a00" stroke-width="3" stroke-linejoin="round"/></svg><div>タップ！</div></div>
+<div id="stk" class="ui"><div id="knob"></div></div>
+<div id="ver" class="ui"></div>
+<div id="help" class="scr show">
+  <h1><ruby>雪玉<rt>ゆきだま</rt></ruby><span class="g">ゴロゴロ</span><br><ruby>大冒険<rt>だいぼうけん</rt></ruby></h1>
+  <div class="bt"><div class="how">
+    <div><svg viewBox="0 0 100 62"><circle cx="34" cy="38" r="17" fill="#eaf4ff" stroke="#8db5e0" stroke-width="2.5"/><path d="M26 31q8-7 15-1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M57 40h24m-9-9l10 9-10 9" fill="none" stroke="#ff8a1c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 57h84" stroke="#cfe0f3" stroke-width="4" stroke-linecap="round"/></svg>ゆびで<br>なぞる</div>
+    <div><svg viewBox="0 0 100 62"><circle cx="24" cy="44" r="12" fill="#eaf4ff" stroke="#8db5e0" stroke-width="2.5"/><circle cx="43" cy="51" r="5" fill="#ff9a1f"/><path d="M8 58h84" stroke="#cfe0f3" stroke-width="4" stroke-linecap="round"/><path d="M58 57c-2-20 4-32 16-32s19 14 16 32z" fill="#8f949e"/><path d="M53 20l7 7m0-7l-7 7" stroke="#e2353f" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="34" r="6" fill="none" stroke="#35a35a" stroke-width="4"/></svg>ちいさいもの○<br>おおきいもの×</div>
+    <div><svg viewBox="0 0 100 62"><circle cx="38" cy="34" r="18" fill="#ffe27a" stroke="#ffb020" stroke-width="3"/><g stroke="#ffb020" stroke-width="4" stroke-linecap="round"><path d="M38 6v5M12 34h5M20 15l4 4M56 15l-4 4"/></g><path d="M66 42V26a4 4 0 0 1 8 0v13l9 3c3 1 4 3 3 6l-3 12H68l-9-12c-1-4 3-6 7-6z" fill="#fff" stroke="#2c5a94" stroke-width="2.6" stroke-linejoin="round"/></svg>ひかったら<br>タップ！</div>
+  </div><button id="go" class="big">はじめる</button></div>
+</div>
+<div id="res" class="scr"><div><div id="rt"></div><div id="rs"></div><div id="rp"></div><div id="rb"></div></div><div class="bt"><div id="st"></div><button id="again" class="big">もういちど</button></div></div>
+<button id="q" aria-label="あそびかた">？</button>
+<div id="rot"><i></i><div>たてに してね</div></div>
+<div id="load"><div>よみこみちゅう…</div></div>
+<script>window.addEventListener('error',function(e){if(!document.body.classList.contains('ready')){document.querySelector('#load div').innerHTML='よみこめませんでした。<br>もういちど ひらいてみてね。'}},true);</script>
+<script type="module" src="js/main.js?v=20261223a"></script>
+</body>
+</html>
