@@ -13,7 +13,7 @@ export function init() {
   const bb = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate); { const d = bb.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { v = v * .985 + (Math.random() * 2 - 1) * .13; d[i] = v; } }
   const mk = (buf, type, f, q) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(sfx); s.start(); return { fl, g }; };
   roll = { low: mk(bb, 'lowpass', 300, .8), hi: mk(nb, 'bandpass', 2600, .7), wind: mk(nb, 'bandpass', 500, .5) };
-  for (const n of VOICES) fetch(`voice/${n}.mp3?v=20261223d`).then(r => r.arrayBuffer()).then(b => new Promise((ok, ng) => ac.decodeAudioData(b, ok, ng))).then(a => vbuf[n] = a).catch(() => { });
+  for (const n of VOICES) fetch(`voice/${n}.mp3?v=20261224a`).then(r => r.arrayBuffer()).then(b => new Promise((ok, ng) => ac.decodeAudioData(b, ok, ng))).then(a => vbuf[n] = a).catch(() => { });
   document.addEventListener('visibilitychange', () => { document.hidden ? ac.suspend() : ac.resume(); });
 }
 const now = () => ac.currentTime;

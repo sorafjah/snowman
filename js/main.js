@@ -1,10 +1,10 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js';
-import { CFG, TYPES, V, VERSION } from './cfg.js?v=20261223d';
-import { H, PEAK, isRoad } from './world.js?v=20261223d';
-import { createSim } from './sim.js?v=20261223d';
-import { buildGeo, TINTS, B } from './models.js?v=20261223d';
-import { U, itemMat, ballMat, makeGround, makeSky, applyPal } from './shade.js?v=20261223d';
-import * as AU from './audio.js?v=20261223d';
+import { CFG, TYPES, V, VERSION } from './cfg.js?v=20261224a';
+import { H, PEAK, isRoad } from './world.js?v=20261224a';
+import { createSim } from './sim.js?v=20261224a';
+import { buildGeo, TINTS, B } from './models.js?v=20261224a';
+import { U, itemMat, ballMat, makeGround, makeSky, applyPal } from './shade.js?v=20261224a';
+import * as AU from './audio.js?v=20261224a';
 const $ = s => document.querySelector(s), cl = (v, a, b) => v < a ? a : v > b ? b : v, sm = v => { v = cl(v, 0, 1); return v * v * (3 - 2 * v); };
 const Q = new URLSearchParams(location.search).get('q');
 const cv = $('#c'), ren = new THREE.WebGLRenderer({ canvas: cv, antialias: Q !== 'lo', powerPreference: 'high-performance' });

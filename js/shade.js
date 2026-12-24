@@ -1,6 +1,6 @@
 // 見た目：もの・雪・空の いろ
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js';
-import { GRID, HG, TOWN, TRACKZ, PEAK } from './world.js?v=20261223d';
+import { GRID, HG, TOWN, TRACKZ, PEAK } from './world.js?v=20261224a';
 export const U = {
   uT: { value: 0 }, uR: { value: .12 }, uCR: { value: .12 }, uCamP: { value: new THREE.Vector3() }, uBall: { value: new THREE.Vector3() }, uEat: { value: 1 }, uNight: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) },
   uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uRidge: { value: new THREE.Color() },

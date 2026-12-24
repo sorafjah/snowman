@@ -1,6 +1,6 @@
 // もけい（ぜんぶ コードで つくる）。原点は そこの まんなか、まえは +z
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js';
-import { TYPES } from './cfg.js?v=20261223d';
+import { TYPES } from './cfg.js?v=20261224a';
 const C = new THREE.Color(), M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EE = new THREE.Euler(), VP = new THREE.Vector3(), VS = new THREE.Vector3();
 class B {
   constructor() { this.p = []; this.n = []; this.c = []; this.g = []; }

@@ -1,6 +1,6 @@
 // ゲームの なかみ（うごき・のみこむ・われる）。えがく部分とは べつなので node でも ためせる
-import { CFG, TYPES, V } from './cfg.js?v=20261223d';
-import { H, buildItems, GARDEN, PEAK, TOWN, TRACKZ, PITCH, isRoad, rng } from './world.js?v=20261223d';
+import { CFG, TYPES, V } from './cfg.js?v=20261224a';
+import { H, buildItems, GARDEN, PEAK, TOWN, TRACKZ, PITCH, isRoad, rng } from './world.js?v=20261224a';
 const cl = (v, a, b) => v < a ? a : v > b ? b : v;
 const CELL = [1.2, 12];
 

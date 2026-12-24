@@ -1,5 +1,5 @@
 // ちょうせい値は ここに あつめる
-export const VERSION = '2026-12-23d';
+export const VERSION = '2026-12-24a';
 export const CFG = {
   startR: 0.12,
   speed: { k: 5.0, p: 0.7, accel: 3.4, brake: 2.6 },   // はやさ = k * R^p
